@@ -1,0 +1,549 @@
+<!-- 
+  ================================================================
+  ไฟล์: index.html (หน้าสำหรับสมัครสมาชิกและเข้าสู่ระบบ)
+  ================================================================
+-->
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>โครงการทุเรียน - เข้าสู่ระบบ</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts: TH Sarabun New -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <style>
+        /* กำหนดฟอนต์และสีหลักของเว็บ */
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #fef9e7; /* สีเหลืองอ่อน */
+            color: #583101; /* สีน้ำตาลเข้ม */
+        }
+
+        /* สไตล์ของ Card */
+        .card {
+            border: 1px solid #d4ac0d; /* สีเหลืองเข้ม */
+            border-radius: 15px;
+        }
+
+        /* สไตล์ของปุ่มหลัก */
+        .btn-custom {
+            background-color: #28a745; /* สีเขียว */
+            color: white;
+            border: none;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .btn-custom:hover {
+            background-color: #218838; /* สีเขียวเข้ม */
+            color: white;
+        }
+
+        .card-header {
+            background-color: #f1c40f; /* สีเหลือง */
+            color: #583101;
+            font-weight: bold;
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+        }
+
+        h1, h2 {
+            color: #874f15; /* สีน้ำตาล */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-md-10 col-lg-8 text-center">
+                <img src="https://placehold.co/150x150/F1C40F/583101?text=ทุเรียน" class="mb-3 rounded-circle" alt="โลโก้ทุเรียน">
+                <h1 class="mb-4">ระบบคัดแยกสายพันธุ์ทุเรียน</h1>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- ฟอร์มเข้าสู่ระบบ -->
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-header">
+                        <h2>เข้าสู่ระบบ</h2>
+                    </div>
+                    <div class="card-body">
+                        <form id="loginForm">
+                            <div class="mb-3">
+                                <label for="loginEmail" class="form-label">อีเมล</label>
+                                <input type="email" class="form-control" id="loginEmail" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="loginPassword" class="form-label">รหัสผ่าน</label>
+                                <input type="password" class="form-control" id="loginPassword" required>
+                            </div>
+                            <button type="submit" class="btn btn-custom w-100">เข้าสู่ระบบ</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ฟอร์มสมัครสมาชิก -->
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-header">
+                        <h2>สมัครสมาชิกใหม่</h2>
+                    </div>
+                    <div class="card-body">
+                        <form id="signupForm">
+                            <div class="mb-3">
+                                <label for="signupEmail" class="form-label">อีเมล</label>
+                                <input type="email" class="form-control" id="signupEmail" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="signupPassword" class="form-label">รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)</label>
+                                <input type="password" class="form-control" id="signupPassword" required>
+                            </div>
+                            <button type="submit" class="btn btn-custom w-100">สมัครสมาชิก</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="errorMessage" class="alert alert-danger mt-3 d-none" role="alert"></div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+      // Import the functions you need from the SDKs you need
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+      import { 
+          getAuth, 
+          createUserWithEmailAndPassword, 
+          signInWithEmailAndPassword,
+          onAuthStateChanged
+      } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+      // Your web app's Firebase configuration
+      const firebaseConfig = {
+        apiKey: "AIzaSyBTszX_mToCfgeXaVDpBFub38SRzg9TSY8",
+        authDomain: "durianing-b723d.firebaseapp.com",
+        databaseURL: "https://durianing-b723d-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "durianing-b723d",
+        storageBucket: "durianing-b723d.appspot.com",
+        messagingSenderId: "408369618161",
+        appId: "1:408369618161:web:8084d97f4bf131007add50"
+      };
+
+      // Initialize Firebase
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+
+      // ----- ส่วนจัดการการยืนยันตัวตน (Authentication) -----
+
+      const loginForm = document.getElementById('loginForm');
+      const signupForm = document.getElementById('signupForm');
+      const errorMessageDiv = document.getElementById('errorMessage');
+
+      // ตรวจสอบสถานะการล็อกอิน
+      // ถ้าล็อกอินอยู่แล้ว ให้ไปยังหน้า main.html
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          console.log('ผู้ใช้ล็อกอินอยู่แล้ว, กำลังไปยังหน้าหลัก...');
+          window.location.href = 'main.html';
+        }
+      });
+
+      // จัดการการสมัครสมาชิก
+      signupForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('signupEmail').value;
+        const password = document.getElementById('signupPassword').value;
+
+        createUserWithEmailAndPassword(auth, email, password)
+          .then((userCredential) => {
+            // Signed up successfully
+            const user = userCredential.user;
+            console.log('สมัครสมาชิกสำเร็จ:', user);
+            alert('สมัครสมาชิกสำเร็จแล้ว! กรุณาเข้าสู่ระบบ');
+            signupForm.reset();
+          })
+          .catch((error) => {
+            console.error('เกิดข้อผิดพลาดในการสมัครสมาชิก:', error);
+            showError(`สมัครสมาชิกล้มเหลว: ${error.message}`);
+          });
+      });
+
+      // จัดการการเข้าสู่ระบบ
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+
+        signInWithEmailAndPassword(auth, email, password)
+          .then((userCredential) => {
+            // Signed in successfully
+            const user = userCredential.user;
+            console.log('เข้าสู่ระบบสำเร็จ:', user);
+            // การเปลี่ยนหน้าจะถูกจัดการโดย onAuthStateChanged
+          })
+          .catch((error) => {
+            console.error('เกิดข้อผิดพลาดในการเข้าสู่ระบบ:', error);
+            showError(`เข้าสู่ระบบล้มเหลว: อีเมลหรือรหัสผ่านไม่ถูกต้อง`);
+          });
+      });
+      
+      function showError(message) {
+          errorMessageDiv.textContent = message;
+          errorMessageDiv.classList.remove('d-none');
+      }
+
+    </script>
+
+</body>
+</html>
+
+<!-- 
+  ================================================================
+  ไฟล์: main.html (หน้าหลักสำหรับจัดการข้อมูลทุเรียน)
+  ================================================================
+-->
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จัดการข้อมูลทุเรียน</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts: TH Sarabun New -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #fef9e7;
+            color: #583101;
+        }
+        .navbar {
+            background-color: #f1c40f; /* สีเหลือง */
+            color: #583101;
+        }
+        .navbar-brand, .nav-link {
+            color: #583101 !important;
+            font-weight: bold;
+        }
+        .btn-custom {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            font-weight: bold;
+        }
+        .btn-custom:hover {
+            background-color: #218838;
+            color: white;
+        }
+        .btn-edit {
+            background-color: #ffc107;
+            border-color: #ffc107;
+        }
+        .btn-delete {
+            background-color: #dc3545;
+            border-color: #dc3545;
+        }
+        .card {
+            border: 1px solid #d4ac0d;
+            border-radius: 15px;
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .card-img-top {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+        }
+        .form-card {
+            background-color: #fffdf6;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">ระบบจัดการข้อมูลทุเรียน</a>
+            <div class="d-flex">
+                <span class="navbar-text me-3" id="userEmail"></span>
+                <button class="btn btn-danger" id="logoutBtn">ออกจากระบบ</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <!-- ฟอร์มสำหรับ เพิ่ม/แก้ไข ข้อมูล -->
+        <div class="card p-4 mb-5 shadow-sm form-card">
+            <h2 class="mb-3">เพิ่ม / แก้ไขข้อมูลทุเรียน</h2>
+            <form id="durianForm">
+                <input type="hidden" id="durianId">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="durianSpecies" class="form-label">สายพันธุ์</label>
+                        <input type="text" class="form-control" id="durianSpecies" placeholder="เช่น หมอนทอง, ก้านยาว" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="durianTexture" class="form-label">ลักษณะเนื้อ</label>
+                        <select class="form-select" id="durianTexture" required>
+                            <option value="" selected disabled>-- กรุณาเลือก --</option>
+                            <option value="กรอบนอกนุ่มใน">กรอบนอกนุ่มใน</option>
+                            <option value="นุ่มละเอียด">นุ่มละเอียด</option>
+                            <option value="แข็งกรอบ">แข็งกรอบ</option>
+                            <option value="เละ">เละ</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="durianTaste" class="form-label">รสชาติ</label>
+                    <input type="text" class="form-control" id="durianTaste" placeholder="เช่น หวานมัน, หวานแหลม" required>
+                </div>
+                <div class="mb-3">
+                    <label for="durianImageUrl" class="form-label">URL รูปภาพ</label>
+                    <input type="url" class="form-control" id="durianImageUrl" placeholder="https://example.com/image.jpg">
+                </div>
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-custom" id="addBtn">เพิ่มข้อมูล</button>
+                    <button type="button" class="btn btn-warning d-none" id="updateBtn">อัปเดตข้อมูล</button>
+                    <button type="button" class="btn btn-secondary ms-2 d-none" id="cancelBtn">ยกเลิก</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ส่วนแสดงผลข้อมูลทุเรียน -->
+        <hr>
+        <h2 class="text-center mb-4">รายการทุเรียนในระบบ</h2>
+        <div id="durianList" class="row g-4">
+            <!-- ข้อมูลทุเรียนจะถูกใส่ที่นี่โดย JavaScript -->
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+      // Import the functions you need from the SDKs you need
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+      import { 
+          getAuth, 
+          onAuthStateChanged,
+          signOut
+      } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+      import { 
+          getDatabase, 
+          ref, 
+          set, 
+          onValue, 
+          remove, 
+          update,
+          push 
+      } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+      // Your web app's Firebase configuration
+      const firebaseConfig = {
+        apiKey: "AIzaSyBTszX_mToCfgeXaVDpBFub38SRzg9TSY8",
+        authDomain: "durianing-b723d.firebaseapp.com",
+        databaseURL: "https://durianing-b723d-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "durianing-b723d",
+        storageBucket: "durianing-b723d.appspot.com",
+        messagingSenderId: "408369618161",
+        appId: "1:408369618161:web:8084d97f4bf131007add50"
+      };
+
+      // Initialize Firebase
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getDatabase(app);
+
+      // ----- ส่วนจัดการข้อมูล (Realtime Database) และการยืนยันตัวตน -----
+
+      const durianForm = document.getElementById('durianForm');
+      const durianListDiv = document.getElementById('durianList');
+      const userEmailSpan = document.getElementById('userEmail');
+      const logoutBtn = document.getElementById('logoutBtn');
+      
+      const addBtn = document.getElementById('addBtn');
+      const updateBtn = document.getElementById('updateBtn');
+      const cancelBtn = document.getElementById('cancelBtn');
+
+      // ตรวจสอบสถานะการล็อกอิน
+      // ถ้าไม่ได้ล็อกอิน ให้กลับไปหน้า index.html
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          // ผู้ใช้ล็อกอินอยู่
+          userEmailSpan.textContent = `ผู้ใช้: ${user.email}`;
+          // เริ่มดึงข้อมูลเมื่อล็อกอินสำเร็จ
+          fetchDurians();
+        } else {
+          // ผู้ใช้ไม่ได้ล็อกอิน
+          console.log('ผู้ใช้ไม่ได้ล็อกอิน, กำลังกลับไปหน้าแรก...');
+          window.location.href = 'index.html';
+        }
+      });
+
+      // จัดการการออกจากระบบ
+      logoutBtn.addEventListener('click', () => {
+        signOut(auth).then(() => {
+          console.log('ออกจากระบบสำเร็จ');
+          // การเปลี่ยนหน้าจะถูกจัดการโดย onAuthStateChanged
+        }).catch((error) => {
+          console.error('เกิดข้อผิดพลาดในการออกจากระบบ:', error);
+        });
+      });
+
+      // CRUD Operations
+
+      // 1. CREATE (เพิ่มข้อมูล)
+      durianForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        // ปุ่มเพิ่มข้อมูลทำงานเมื่อปุ่มอัปเดตถูกซ่อนอยู่
+        if (updateBtn.classList.contains('d-none')) {
+            const species = document.getElementById('durianSpecies').value;
+            const texture = document.getElementById('durianTexture').value;
+            const taste = document.getElementById('durianTaste').value;
+            const imageUrl = document.getElementById('durianImageUrl').value;
+            
+            // สร้าง key ใหม่สำหรับข้อมูล
+            const newDurianKey = push(ref(db, 'durians')).key;
+
+            set(ref(db, 'durians/' + newDurianKey), {
+                species: species,
+                texture: texture,
+                taste: taste,
+                imageUrl: imageUrl,
+                id: newDurianKey // เก็บ key ไว้ในข้อมูลด้วย
+            }).then(() => {
+                console.log('เพิ่มข้อมูลสำเร็จ');
+                durianForm.reset();
+            }).catch((error) => {
+                console.error('เกิดข้อผิดพลาดในการเพิ่มข้อมูล:', error);
+            });
+        }
+      });
+
+      // 2. READ (อ่านและแสดงข้อมูลแบบเรียลไทม์)
+      function fetchDurians() {
+        const duriansRef = ref(db, 'durians');
+        onValue(duriansRef, (snapshot) => {
+          const data = snapshot.val();
+          durianListDiv.innerHTML = ''; // เคลียร์ข้อมูลเก่าก่อนแสดงผลใหม่
+          if (data) {
+            Object.keys(data).forEach(key => {
+              const durian = data[key];
+              const card = `
+                <div class="col-md-6 col-lg-4">
+                  <div class="card shadow-sm">
+                    <img src="${durian.imageUrl || 'https://placehold.co/600x400/F1C40F/583101?text=ทุเรียน'}" class="card-img-top" alt="${durian.species}" onerror="this.onerror=null;this.src='https://placehold.co/600x400/F1C40F/583101?text=ไม่มีรูป';">
+                    <div class="card-body">
+                      <h5 class="card-title">${durian.species}</h5>
+                      <p class="card-text"><strong>เนื้อ:</strong> ${durian.texture}<br><strong>รสชาติ:</strong> ${durian.taste}</p>
+                      <div class="d-flex justify-content-end">
+                        <button class="btn btn-sm btn-edit text-dark" data-id="${key}">แก้ไข</button>
+                        <button class="btn btn-sm btn-danger ms-2" data-id="${key}">ลบ</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+              durianListDiv.innerHTML += card;
+            });
+          } else {
+            durianListDiv.innerHTML = '<p class="text-center col-12">ยังไม่มีข้อมูลทุเรียนในระบบ</p>';
+          }
+        });
+      }
+
+      // จัดการการคลิกปุ่ม แก้ไข และ ลบ
+      durianListDiv.addEventListener('click', (e) => {
+        const durianId = e.target.getAttribute('data-id');
+        if (!durianId) return;
+
+        // 3. UPDATE (เตรียมแก้ไขข้อมูล)
+        if (e.target.classList.contains('btn-edit')) {
+            prepareUpdate(durianId);
+        }
+
+        // 4. DELETE (ลบข้อมูล)
+        if (e.target.classList.contains('btn-delete')) {
+            if (confirm('คุณต้องการลบข้อมูลนี้ใช่หรือไม่?')) {
+                remove(ref(db, 'durians/' + durianId))
+                .then(() => console.log('ลบข้อมูลสำเร็จ'))
+                .catch((error) => console.error('เกิดข้อผิดพลาดในการลบ:', error));
+            }
+        }
+      });
+      
+      // ฟังก์ชันเตรียมฟอร์มสำหรับการอัปเดต
+      function prepareUpdate(id) {
+        const durianRef = ref(db, 'durians/' + id);
+        onValue(durianRef, (snapshot) => {
+            const data = snapshot.val();
+            document.getElementById('durianId').value = id;
+            document.getElementById('durianSpecies').value = data.species;
+            document.getElementById('durianTexture').value = data.texture;
+            document.getElementById('durianTaste').value = data.taste;
+            document.getElementById('durianImageUrl').value = data.imageUrl;
+
+            addBtn.classList.add('d-none');
+            updateBtn.classList.remove('d-none');
+            cancelBtn.classList.remove('d-none');
+            
+            window.scrollTo(0, 0); // เลื่อนหน้าจอไปบนสุด
+        }, { onlyOnce: true }); // ดึงข้อมูลแค่ครั้งเดียว
+      }
+
+      // จัดการการคลิกปุ่ม "อัปเดตข้อมูล"
+      updateBtn.addEventListener('click', () => {
+        const id = document.getElementById('durianId').value;
+        const updatedData = {
+            species: document.getElementById('durianSpecies').value,
+            texture: document.getElementById('durianTexture').value,
+            taste: document.getElementById('durianTaste').value,
+            imageUrl: document.getElementById('durianImageUrl').value,
+            id: id
+        };
+
+        update(ref(db, 'durians/' + id), updatedData)
+        .then(() => {
+            console.log('อัปเดตข้อมูลสำเร็จ');
+            resetForm();
+        })
+        .catch((error) => console.error('เกิดข้อผิดพลาดในการอัปเดต:', error));
+      });
+
+      // จัดการการคลิกปุ่ม "ยกเลิก"
+      cancelBtn.addEventListener('click', resetForm);
+      
+      // ฟังก์ชันรีเซ็ตฟอร์ม
+      function resetForm() {
+        durianForm.reset();
+        document.getElementById('durianId').value = '';
+        addBtn.classList.remove('d-none');
+        updateBtn.classList.add('d-none');
+        cancelBtn.classList.add('d-none');
+      }
+
+    </script>
+</body>
+</html>
